@@ -1,0 +1,23 @@
+services:
+  nasproject:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nasproject
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      - DATA_DIR=/data
+      - SECRET_KEY=${SECRET_KEY:-change-this-to-a-long-random-string-in-production}
+      - DEFAULT_NAS_DRAWING_ROOT=${DEFAULT_NAS_DRAWING_ROOT:-\\192.168.6.69\综合部询价、投产版图纸}
+      - TZ=Asia/Shanghai
+    volumes:
+      # 将宿主机 NAS 的本地目录挂载到容器 /data
+      # 数据库位于 /data/db/nasproject.db，每个项目文件夹位于 /data/projects/{项目目录}/
+      - ${NAS_DATA_PATH:-./nas_data}:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

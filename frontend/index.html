@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASProject · 工序与项目管理平台</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <!-- 登录界面 -->
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-logo">NP</div>
+        <div>
+          <h1>NASProject</h1>
+          <p>工序固化规范 v1.0 · 本地 NAS 协作平台</p>
+        </div>
+      </div>
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <label for="login-username">登录账号</label>
+          <input id="login-username" type="text" placeholder="如 admin / wangteng / zhuxin" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">密码</label>
+          <input id="login-password" type="password" placeholder="初始默认密码 123456" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="alert alert-danger hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">登录局域网工作台</button>
+      </form>
+      <div class="login-hints">
+        <div class="hint-title">预置角色快速体验（默认密码：<code>123456</code>）</div>
+        <div class="hint-chips" id="quick-login-chips">
+          <button type="button" class="chip" data-user="admin">管理员 (admin)</button>
+          <button type="button" class="chip" data-user="wangteng">王滕 · 统筹</button>
+          <button type="button" class="chip" data-user="ruanshengnan">阮盛楠 · 建单</button>
+          <button type="button" class="chip" data-user="zhuxin">朱鑫 · 机械</button>
+          <button type="button" class="chip" data-user="zhanghezhi">张和志 · 光学</button>
+          <button type="button" class="chip" data-user="lishuyu">李书宇 · 装配</button>
+          <button type="button" class="chip" data-user="yuanli">袁丽 · 图纸</button>
+          <button type="button" class="chip" data-user="zhaoming">赵明 · 检发</button>
+          <button type="button" class="chip" data-user="viewer">访客 · 只读</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主工作台 -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- 左侧 OpenProject 风格导航栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo sm">NP</div>
+        <div class="brand-text">
+          <div class="brand-name" id="site-title">NASProject</div>
+          <div class="brand-sub">工序规范 v1.0 · NAS本地</div>
+        </div>
+      </div>
+
+      <!-- 项目上下文选择器 -->
+      <div class="project-switcher">
+        <label class="switcher-label">当前项目上下文</label>
+        <select id="global-project-select" class="select-control">
+          <option value="">全部活跃项目</option>
+        </select>
+        <button id="btn-new-project-sidebar" class="btn btn-primary btn-sm btn-block" style="margin-top:8px;">
+          + 新建项目（自动建NAS目录）
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">工作视图</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span><span>总览仪表盘</span>
+        </button>
+        <button class="nav-item" data-view="table">
+          <span class="nav-icon">📋</span><span>多维任务表</span>
+        </button>
+        <button class="nav-item" data-view="kanban">
+          <span class="nav-icon">🗂️</span><span>看板视图</span>
+        </button>
+        <button class="nav-item" data-view="calendar">
+          <span class="nav-icon">📅</span><span>日历视图</span>
+        </button>
+        <button class="nav-item" data-view="gantt">
+          <span class="nav-icon">📈</span><span>甘特图</span>
+        </button>
+
+        <div class="nav-section-title">记录与文档（NAS本地）</div>
+        <button class="nav-item" data-view="records">
+          <span class="nav-icon">📝</span><span>项目周记录 &amp; 文件</span>
+          <span id="nav-weekly-badge" class="badge badge-warn hidden">0</span>
+        </button>
+
+        <div class="nav-section-title">规范与管理</div>
+        <button class="nav-item" data-view="dictionary">
+          <span class="nav-icon">📖</span><span>工序字典与模板</span>
+        </button>
+        <button class="nav-item" data-view="archive">
+          <span class="nav-icon">📦</span><span>归档箱</span>
+        </button>
+        <button class="nav-item" data-view="admin" id="nav-admin-btn">
+          <span class="nav-icon">⚙️</span><span>权限 / 扩展字段 / 卡点</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">管</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-display-name">—</div>
+            <div class="user-role" id="user-role-label">—</div>
+          </div>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button id="btn-change-pw" class="btn btn-ghost btn-xs">改密码</button>
+          <button id="btn-logout" class="btn btn-ghost btn-xs">退出</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧内容区 -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="view-title">总览仪表盘</h2>
+          <span id="view-subtitle" class="topbar-subtitle"></span>
+        </div>
+        <div class="topbar-right">
+          <span id="current-week-pill" class="week-pill"></span>
+          <button id="btn-quick-new-task" class="btn btn-primary btn-sm">+ 新建工序任务</button>
+          <button id="btn-quick-exception" class="btn btn-outline-danger btn-sm">! 异常上报</button>
+        </div>
+      </header>
+
+      <main id="view-container" class="view-container">
+        <!-- 动态渲染各视图 -->
+      </main>
+    </div>
+  </div>
+
+  <!-- 右侧任务详情抽屉 -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="task-drawer" class="drawer hidden"></aside>
+
+  <!-- 通用模态框 -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-dialog" class="modal-dialog"></div>
+  </div>
+
+  <!-- 图片全屏预览 Lightbox -->
+  <div id="lightbox" class="lightbox hidden">
+    <button id="lightbox-close" class="lightbox-close" title="关闭">&times;</button>
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Toast 通知栏 -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
